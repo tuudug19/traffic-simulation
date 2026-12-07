@@ -1,46 +1,84 @@
-
-using TrafficSimulation.Models;
-
 namespace TrafficSimulation.Models;
 
 public class Road
 {
+    public const int DefaultQueueCapacity = 1000;
+
     public RoadDirection Direction { get; }
-
     public CircularQueue<Vehicle> WaitingVehicles { get; }
-
+    public int TotalArrived { get; private set; }
     public int TotalCrossed { get; private set; }
-
+    public int TotalWaitingStepsOfPassedVehicles { get; private set; }
+    public int TotalAmbulancesArrived { get; private set; }
+    public int TotalAmbulancesCrossed { get; private set; }
+    public int RejectedArrivals { get; private set; }
     public int CrossedThisStep { get; private set; }
+    public int GreenSteps { get; private set; }
 
-    public Road(RoadDirection direction)
+    public double AverageWaitingTime =>
+        TotalCrossed == 0 ? 0.0 : (double)TotalWaitingStepsOfPassedVehicles / TotalCrossed;
+
+    public double AverageVehiclesPerGreenStep =>
+        GreenSteps == 0 ? 0.0 : (double)TotalCrossed / GreenSteps;
+
+    public double AverageWaitingTimeOfRemainingVehicles =>
+        WaitingVehicles.Count == 0
+            ? 0.0
+            : WaitingVehicles.ToArray().Average(vehicle => vehicle.WaitingSteps);
+
+    public Road(RoadDirection direction, int queueCapacity = DefaultQueueCapacity)
     {
         Direction = direction;
-        WaitingVehicles = new CircularQueue<Vehicle>(100);
+        WaitingVehicles = new CircularQueue<Vehicle>(queueCapacity);
     }
 
-    public void AddVehicle(Vehicle vehicle)
+    public bool AddVehicle(Vehicle vehicle)
     {
+        if (WaitingVehicles.IsFull())
+        {
+            RejectedArrivals++;
+            return false;
+        }
+
         WaitingVehicles.Enqueue(vehicle);
+        TotalArrived++;
+        if (vehicle.IsPriority)
+            TotalAmbulancesArrived++;
+        return true;
     }
 
-    public void CrossVehicle()
+    public void ResetStepCounter() => CrossedThisStep = 0;
+    public void RecordGreenStep() => GreenSteps++;
+
+    public int ProcessVehicles(
+        int throughput,
+        Action<Vehicle> onVehicleCrossed,
+        bool priorityVehiclesOnly = false)
     {
-        if (WaitingVehicles.IsEmpty())
-            return;
+        int crossed = 0;
+        while (crossed < throughput && !WaitingVehicles.IsEmpty())
+        {
+            Vehicle? priorityVehicle = WaitingVehicles.DequeueFirst(vehicle => vehicle.IsPriority);
+            if (priorityVehiclesOnly && priorityVehicle is null)
+                break;
 
-        Vehicle vehicle = WaitingVehicles.Dequeue();
+            Vehicle vehicle = priorityVehicle ?? WaitingVehicles.Dequeue();
+            TotalCrossed++;
+            TotalWaitingStepsOfPassedVehicles += vehicle.WaitingSteps;
+            if (vehicle.IsPriority)
+                TotalAmbulancesCrossed++;
 
-        TotalCrossed++;
-        CrossedThisStep++;
+            CrossedThisStep++;
+            crossed++;
+            onVehicleCrossed(vehicle);
+        }
 
-        Console.WriteLine(
-            $"  {vehicle} crossed from {Direction}"
-        );
+        return crossed;
     }
 
-    public void ResetStepCounter()
+    public void IncrementWaitingTimeForQueuedVehicles()
     {
-        CrossedThisStep = 0;
+        foreach (Vehicle vehicle in WaitingVehicles.ToArray())
+            vehicle.WaitingSteps++;
     }
 }

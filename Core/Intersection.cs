@@ -1,4 +1,3 @@
-
 using TrafficSimulation.Models;
 using TrafficSimulation.TrafficControl;
 
@@ -7,37 +6,16 @@ namespace TrafficSimulation.Core;
 public class Intersection
 {
     public Dictionary<RoadDirection, Road> Roads { get; }
-
     public TrafficController Controller { get; }
 
-    public Intersection()
+    public Intersection(int greenLightDuration)
     {
-        Roads = new Dictionary<RoadDirection, Road>
-        {
-            { RoadDirection.North, new Road(RoadDirection.North) },
-            { RoadDirection.South, new Road(RoadDirection.South) },
-            { RoadDirection.East, new Road(RoadDirection.East) },
-            { RoadDirection.West, new Road(RoadDirection.West) }
-        };
-
-        Controller = new TrafficController();
+        Roads = Enum.GetValues<RoadDirection>().ToDictionary(
+            direction => direction,
+            direction => new Road(direction));
+        Controller = new TrafficController(greenLightDuration);
     }
 
-    public void AddVehicle(
-        RoadDirection direction,
-        Vehicle vehicle)
-    {
+    public bool AddVehicle(RoadDirection direction, Vehicle vehicle) =>
         Roads[direction].AddVehicle(vehicle);
-    }
-
-    public void ProcessTraffic()
-    {
-        foreach (var road in Roads.Values)
-        {
-            if (Controller.CanCross(road.Direction))
-            {
-                road.CrossVehicle();
-            }
-        }
-    }
 }

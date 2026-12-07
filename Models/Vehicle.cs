@@ -1,4 +1,3 @@
-
 namespace TrafficSimulation.Models;
 
 public enum VehicleType
@@ -19,19 +18,19 @@ public enum RoadDirection
 
 public class Vehicle
 {
-    public string Id { get; set; }
-    public VehicleType Type { get; set; }
-    public int ArrivalStep { get; set; }
+    public string Id { get; }
+    public VehicleType Type { get; }
+    public int ArrivalStep { get; }
+    public int WaitingSteps { get; set; }
+    public bool IsPriority => Type == VehicleType.Ambulance;
 
     public Vehicle(string id, VehicleType type, int arrivalStep)
     {
         Id = id;
         Type = type;
         ArrivalStep = arrivalStep;
+        WaitingSteps = 0;
     }
 
-    public override string ToString()
-    {
-        return $"{Id} ({Type})";
-    }
+    public override string ToString() => $"{Id} ({Type})";
 }
