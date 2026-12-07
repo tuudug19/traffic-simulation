@@ -1,37 +1,46 @@
 
+using TrafficSimulation.Models;
+
 namespace TrafficSimulation.Models;
 
-public enum VehicleType
+public class Road
 {
-    Normal,
-    Ambulance,
-    FireTruck,
-    Police
-}
+    public RoadDirection Direction { get; }
 
-public enum RoadDirection
-{
-    North,
-    South,
-    East,
-    West
-}
+    public CircularQueue<Vehicle> WaitingVehicles { get; }
 
-public class Vehicle
-{
-    public string Id { get; set; }
-    public VehicleType Type { get; set; }
-    public int ArrivalStep { get; set; }
+    public int TotalCrossed { get; private set; }
 
-    public Vehicle(string id, VehicleType type, int arrivalStep)
+    public int CrossedThisStep { get; private set; }
+
+    public Road(RoadDirection direction)
     {
-        Id = id;
-        Type = type;
-        ArrivalStep = arrivalStep;
+        Direction = direction;
+        WaitingVehicles = new CircularQueue<Vehicle>(100);
     }
 
-    public override string ToString()
+    public void AddVehicle(Vehicle vehicle)
     {
-        return $"{Id} ({Type})";
+        WaitingVehicles.Enqueue(vehicle);
+    }
+
+    public void CrossVehicle()
+    {
+        if (WaitingVehicles.IsEmpty())
+            return;
+
+        Vehicle vehicle = WaitingVehicles.Dequeue();
+
+        TotalCrossed++;
+        CrossedThisStep++;
+
+        Console.WriteLine(
+            $"  {vehicle} crossed from {Direction}"
+        );
+    }
+
+    public void ResetStepCounter()
+    {
+        CrossedThisStep = 0;
     }
 }
