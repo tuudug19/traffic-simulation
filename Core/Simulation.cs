@@ -12,6 +12,7 @@ public class Simulation
     private int nextVehicleId = 1;
     private int totalAmbulanceWaitingTime;
     private int totalAmbulancesCrossed;
+    private int maximumAmbulanceWaitingTime;
     private int priorityInterventions;
     private RoadDirection? activePriorityRoad;
 
@@ -81,6 +82,11 @@ public class Simulation
             road.ResetStepCounter();
 
         GenerateArrivals();
+        // Count a full waiting step before service. Vehicles that arrived in
+        // this same step are excluded by the ArrivalStep check in Road.
+        foreach (Road road in intersection.Roads.Values)
+            road.IncrementWaitingTimeForQueuedVehicles(Step);
+
         intersection.Controller.DisplayStatus();
 
         var priorityVehicle = FindHighestPriorityVehicle();
@@ -113,9 +119,6 @@ public class Simulation
             intersection.Controller.AdvanceStep();
         }
 
-        foreach (Road road in intersection.Roads.Values)
-            road.IncrementWaitingTimeForQueuedVehicles(Step);
-
         GenerateStepReport();
     }
 
@@ -136,6 +139,7 @@ public class Simulation
             {
                 totalAmbulancesCrossed++;
                 totalAmbulanceWaitingTime += vehicle.WaitingSteps;
+                maximumAmbulanceWaitingTime = Math.Max(maximumAmbulanceWaitingTime, vehicle.WaitingSteps);
             }
         }, priorityVehiclesOnly);
     }
@@ -218,6 +222,7 @@ public class Simulation
         Console.WriteLine($"  Ambulances remaining: {totalAmbulancesRemaining}");
         Console.WriteLine($"  Average ambulance waiting time: " +
             $"{(totalAmbulancesCrossed == 0 ? 0.0 : (double)totalAmbulanceWaitingTime / totalAmbulancesCrossed):F2} steps");
+        Console.WriteLine($"  Maximum ambulance waiting time: {maximumAmbulanceWaitingTime} steps");
         Console.WriteLine($"  Priority interventions: {priorityInterventions}");
         Console.WriteLine("==========================================================");
     }
