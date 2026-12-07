@@ -39,8 +39,6 @@ public class Simulation
 
     private void GenerateArrivals()
     {
-        // Each approach has its own seeded stream. A change to one road's
-        // arrival checks therefore does not shift another road's sequence.
         foreach (RoadDirection direction in Enum.GetValues<RoadDirection>())
         {
             RoadConfiguration roadConfig = configuration.Roads[direction];
@@ -95,10 +93,10 @@ public class Simulation
 
             activePriorityRoad = priorityDirection;
             Console.WriteLine($"  EMERGENCY PRIORITY: {priorityDirection} road receives exclusive green.");
-            // An emergency phase serves priority vehicles only. Normal traffic
-            // waits until all queued ambulances have cleared the intersection.
             intersection.Roads[priorityDirection].RecordGreenStep();
-            ProcessRoad(priorityDirection, priorityVehiclesOnly: true);
+            // Serve the globally oldest waiting ambulance first. Passing only
+            // one emergency vehicle per step preserves FIFO across approaches.
+            ProcessRoad(priorityDirection, priorityVehiclesOnly: true, maxVehicles: 1);
             // Freeze the regular signal cycle while emergency service is active.
         }
         else
@@ -116,15 +114,21 @@ public class Simulation
         }
 
         foreach (Road road in intersection.Roads.Values)
-            road.IncrementWaitingTimeForQueuedVehicles();
+            road.IncrementWaitingTimeForQueuedVehicles(Step);
 
         GenerateStepReport();
     }
 
-    private void ProcessRoad(RoadDirection direction, bool priorityVehiclesOnly = false)
+    private void ProcessRoad(
+        RoadDirection direction,
+        bool priorityVehiclesOnly = false,
+        int? maxVehicles = null)
     {
         Road road = intersection.Roads[direction];
-        int throughput = configuration.Roads[direction].Throughput;
+        int throughput = Math.Min(
+            configuration.Roads[direction].Throughput,
+            maxVehicles ?? int.MaxValue);
+
         road.ProcessVehicles(throughput, vehicle =>
         {
             Console.WriteLine($"  {vehicle} crossed from {direction} after {vehicle.WaitingSteps} waiting step(s)");

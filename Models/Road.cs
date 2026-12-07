@@ -21,11 +21,6 @@ public class Road
     public double AverageVehiclesPerGreenStep =>
         GreenSteps == 0 ? 0.0 : (double)TotalCrossed / GreenSteps;
 
-    public double AverageWaitingTimeOfRemainingVehicles =>
-        WaitingVehicles.Count == 0
-            ? 0.0
-            : WaitingVehicles.ToArray().Average(vehicle => vehicle.WaitingSteps);
-
     public Road(RoadDirection direction, int queueCapacity = DefaultQueueCapacity)
     {
         Direction = direction;
@@ -76,9 +71,14 @@ public class Road
         return crossed;
     }
 
-    public void IncrementWaitingTimeForQueuedVehicles()
+    public void IncrementWaitingTimeForQueuedVehicles(int currentStep)
     {
+        // A vehicle arriving during this step has not yet spent a full
+        // simulation step waiting. Count only steps after its arrival step.
         foreach (Vehicle vehicle in WaitingVehicles.ToArray())
-            vehicle.WaitingSteps++;
+        {
+            if (vehicle.ArrivalStep < currentStep)
+                vehicle.WaitingSteps++;
+        }
     }
 }
