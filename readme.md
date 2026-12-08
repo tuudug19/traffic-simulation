@@ -98,3 +98,34 @@ dotnet run
 -- №9. Статистик, тайлан
 
 -- №10. Цаг агаарын нөлөөлөл 
+
+## 🤖 AI (chatgpt) ашигласан тэмдэглэл 
+
+Энэхүү төслийг хөгжүүлэх явцад хиймэл оюун ухааны хэрэгслийг туслах болон зөвлөх байдлаар ашигласан.
+
+AI хэрэгслийг дараах чиглэлүүдээр ашигласан болно:
+
+- алхам дээр суурилсан симуляцын тухай 
+- Төслийг завварчлах болоэ төлөвлөх, классууд болон хавтаснуудын бүтэцийн тухай
+- Seed дээр суурилсан симуляцын тухай 
+- Санамсаргүй үзэгдлүүдийг хэрэгжүүлэх талаар 
+- Кодын алдаа илрүүлэх, засварлах
+- Кодын үзэмж, уншигдах байдлыг сайжруулах
+- Git тэй холбоотой үйлдлүүд
+- README файл боловсруулах.
+
+
+Help me to design a road intersection simulation. The time aspect of the simulation is a counter called step. On each step, we should be able to get a report on the number of cars that crossed the intersection from each road and the number of cars currently waiting on that road. Traffic lights will control the intersection just as in real life. and each state of that traffic light will have a duration, in steps.
+
+How should a traffic intersection simulation be divided into separate classes
+
+can i implement the road queue with circular array, does it make sense?
+
+difference between a model classes and a controller classes
+
+why are we using circular array to implement queue, is it unnecerisy in this case
+
+Why is a circular array useful for implementing a queue
+
+Should i use not-circular array instead of circular
+

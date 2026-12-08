@@ -73,8 +73,6 @@ public class Road
 
     public void IncrementWaitingTimeForQueuedVehicles(int currentStep)
     {
-        // A vehicle arriving during this step has not yet spent a full
-        // simulation step waiting. Count only steps after its arrival step.
         foreach (Vehicle vehicle in WaitingVehicles.ToArray())
         {
             if (vehicle.ArrivalStep < currentStep)
