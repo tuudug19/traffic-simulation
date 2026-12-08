@@ -40,7 +40,6 @@ public class CircularQueue<T>
         return item;
     }
 
-    /// <summary>Removes the first matching item while preserving the order of all others.</summary>
     public T? DequeueFirst(Func<T, bool> predicate)
     {
         ArgumentNullException.ThrowIfNull(predicate);

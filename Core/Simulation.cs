@@ -82,8 +82,7 @@ public class Simulation
             road.ResetStepCounter();
 
         GenerateArrivals();
-        // Count a full waiting step before service. Vehicles that arrived in
-        // this same step are excluded by the ArrivalStep check in Road.
+      
         foreach (Road road in intersection.Roads.Values)
             road.IncrementWaitingTimeForQueuedVehicles(Step);
 
@@ -100,10 +99,9 @@ public class Simulation
             activePriorityRoad = priorityDirection;
             Console.WriteLine($"  EMERGENCY PRIORITY: {priorityDirection} road receives exclusive green.");
             intersection.Roads[priorityDirection].RecordGreenStep();
-            // Serve the globally oldest waiting ambulance first. Passing only
-            // one emergency vehicle per step preserves FIFO across approaches.
+          
             ProcessRoad(priorityDirection, priorityVehiclesOnly: true, maxVehicles: 1);
-            // Freeze the regular signal cycle while emergency service is active.
+   
         }
         else
         {
